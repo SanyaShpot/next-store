@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NextStore
+
+Online store built with **Next.js 16**, **React 19**, **Redux Toolkit**, and **Tailwind CSS 4**.  
+Product data is fetched from [FakeStore API](https://fakestoreapi.com/).
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Production build
+npm run build
+npm start
+
+# Lint
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs at [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Library | Purpose |
+|---|---|
+| [Next.js 16](https://nextjs.org/) | App Router, SSG, Proxy (middleware) |
+| [React 19](https://react.dev/) | UI rendering |
+| [TypeScript 5](https://www.typescriptlang.org/) | Static typing |
+| [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling |
+| [Redux Toolkit](https://redux-toolkit.js.org/) | Global state management |
+| [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) | Data fetching & caching |
+| [React Redux 9](https://react-redux.js.org/) | React bindings for Redux |
+| [next-themes](https://github.com/pacocoursey/next-themes) | Dark / light mode |
+| [lucide-react](https://lucide.dev/) | Icons |
+| [class-variance-authority](https://cva.style/) | Component variant styling |
+| [clsx](https://github.com/lukeed/clsx) + [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Conditional class merging |
+| [tailwindcss-animate](https://github.com/jamiebuilds/tailwindcss-animate) | CSS animations |
+| [@radix-ui/react-slot](https://www.radix-ui.com/) | Polymorphic component composition |
+| [ESLint 9](https://eslint.org/) | Code linting |
 
-## Learn More
+## Features
 
-To learn more about Next.js, take a look at the following resources:
+- **Authentication** — register / login with per-user sessions (localStorage mock)
+- **Route protection** — unauthenticated users are redirected to `/login` via Next.js proxy
+- **Product catalog** — browse, filter by category, sort by price, paginate
+- **Product detail pages** — statically generated at build time (SSG with `generateStaticParams`)
+- **Shopping cart** — add, remove, adjust quantity; persisted per user in localStorage
+- **Order history** — orders saved to localStorage per user; viewable on `/orders`
+- **Checkout flow** — form with simulated processing, order confirmation with order ID
+- **Dark / light theme** — toggle in navbar and auth pages, persisted across sessions
+- **Responsive design** — mobile-first layout with Tailwind CSS
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/                          ← Pages (App Router)
+├── (auth)/login/             ← Login page
+├── (auth)/register/          ← Register page
+├── cart/                     ← Shopping cart
+├── checkout/                 ← Checkout flow
+├── orders/                   ← Order history
+├── products/[id]/            ← Product detail (SSG)
+├── page.tsx                  ← Product listing (home)
+└── layout.tsx                ← Root layout (providers, navbar)
 
-## Deploy on Vercel
+components/
+├── features/                 ← Feature-specific components
+│   ├── auth/                 ← AuthLayout
+│   └── products/             ← ProductCard, ProductDetails, CategoryFilter, SortSelect
+├── shared/                   ← Navbar, Pagination, ThemeToggle
+├── ui/                       ← Button, Input, Spinner (design system)
+├── providers.tsx             ← Redux store + localStorage hydration
+└── theme-provider.tsx        ← next-themes wrapper
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+lib/
+├── api.ts                    ← Server-side fetch helpers (SSG)
+├── utils.ts                  ← cn() utility
+├── hooks/                    ← useAuth, useCart, useOrders, useQueryParams
+└── store/
+    ├── store.ts              ← Redux store configuration
+    ├── hooks.ts              ← Typed useAppDispatch / useAppSelector
+    ├── features/auth/        ← Auth slice + mock auth logic
+    ├── features/cart/        ← Cart slice
+    ├── features/orders/      ← Orders slice
+    └── services/             ← RTK Query (productsApi)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+proxy.ts                      ← Route protection (Next.js 16 proxy)
+```
+
+### State Management
+
+- **Redux Toolkit** manages auth, cart, and orders state
+- **RTK Query** handles product data fetching with automatic caching
+- **localStorage** persists cart and orders per user — data is hydrated on mount and saved on every state change via store subscription in `providers.tsx`
+- On user switch (login/logout), the previous user's data is saved and the new user's data is loaded
+
+### Authentication Flow
+
+1. Users register/login → credentials stored in localStorage (password hashed)
+2. `authSlice` stores `{ user, email, token }` in Redux + cookie
+3. `proxy.ts` checks the cookie on every navigation — redirects unauthenticated users to `/login`
+4. Cart and orders are scoped per user (`next-store-cart-{username}`, `next-store-orders-{username}`)
