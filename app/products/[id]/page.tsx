@@ -3,8 +3,12 @@ import { fetchProducts, fetchProduct } from '@/lib/api'
 import ProductDetails from '@/components/features/products/product-details'
 
 export async function generateStaticParams() {
-    const products = await fetchProducts()
-    return products.map((p) => ({ id: String(p.id) }))
+    try {
+        const products = await fetchProducts()
+        return products.map((p) => ({ id: String(p.id) }))
+    } catch {
+        return []
+    }
 }
 
 interface ProductPageProps {
