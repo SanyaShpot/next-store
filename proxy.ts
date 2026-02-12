@@ -4,16 +4,16 @@ import type { NextRequest } from 'next/server'
 const PUBLIC_ROUTES = ['/login', '/register']
 
 export function proxy(request: NextRequest) {
-    const token = request.cookies.get('token')?.value
+    const session = request.cookies.get('firebase-session')?.value
     const { pathname } = request.nextUrl
 
     const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route))
 
-    if (!isPublicRoute && !token) {
+    if (!isPublicRoute && !session) {
         return NextResponse.redirect(new URL('/login', request.url))
     }
 
-    if (isPublicRoute && token) {
+    if (isPublicRoute && session) {
         return NextResponse.redirect(new URL('/', request.url))
     }
 

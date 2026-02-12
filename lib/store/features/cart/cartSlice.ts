@@ -18,7 +18,7 @@ const cartSlice = createSlice({
     name: 'cart',
     initialState,
     reducers: {
-        hydrateCart(state, action: PayloadAction<CartItem[]>) {
+        setCartItems(state, action: PayloadAction<CartItem[]>) {
             state.items = action.payload
         },
         addToCart(state, action: PayloadAction<{ product: Product; quantity: number }>) {
@@ -45,7 +45,8 @@ const cartSlice = createSlice({
     },
 })
 
-export const { hydrateCart, addToCart, removeFromCart, updateQuantity, clearCart } = cartSlice.actions
+export const { setCartItems, addToCart, removeFromCart, updateQuantity, clearCart } =
+    cartSlice.actions
 export default cartSlice.reducer
 
 export const selectCartItems = (state: RootState) => state.cart.items

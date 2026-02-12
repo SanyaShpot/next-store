@@ -26,9 +26,7 @@ export default function CheckoutPage() {
         const formData = new FormData(e.currentTarget)
         const address = formData.get('address') as string
 
-        await new Promise((r) => setTimeout(r, 1500))
-
-        const order = placeOrder(items, total, address)
+        const order = await placeOrder(items, total, address)
         clear()
         setIsSubmitting(false)
         setOrderId(order.id)

@@ -1,23 +1,55 @@
-# NextStore
+# NextStore (Firebase Version)
 
-Online store built with **Next.js 16**, **React 19**, **Redux Toolkit**, and **Tailwind CSS 4**.  
+Online store built with **Next.js 16**, **React 19**, **Redux Toolkit**, **Tailwind CSS 4**, and **Firebase**.  
 Product data is fetched from [FakeStore API](https://fakestoreapi.com/).
+
+## Key Features
+
+- **Firebase Authentication** — Secure email/password login and registration.
+- **Cloud Firestore** — User profiles, shopping carts, and order history persist across devices.
+- **RTK Query** — Efficient data fetching and caching for both external API and Firestore.
+- **Route Protection** — Smart redirection for unauthenticated users via `AuthGuard` and Middleware.
+- **Optimistic UI** — Instant feedback for cart actions while syncing to Firestore in the background.
 
 ## Getting Started
 
+### 1. Prerequisites
+- Node.js 18+
+- A Firebase project (free tier is fine)
+
+### 2. Firebase Setup
+1. Go to [Firebase Console](https://console.firebase.google.com/) and create a new project.
+2. **Enable Authentication**: Go to Build > Authentication > Get Started > Enable **Email/Password**.
+3. **Enable Firestore**: Go to Build > Firestore Database > Create Database > Start in **Test Mode**.
+4. **Get Config**: Go to Project Settings > General > Your apps > Web app > Copy the config object.
+
+### 3. Installation
+
 ```bash
+# Clone the repository
+git clone https://github.com/SanyaShpot/next-store.git
+cd next-store
+
 # Install dependencies
 npm install
+```
 
-# Run development server
+### 4. Environment Variables
+Create a `.env.local` file in the root directory and add your Firebase config:
+
+```bash
+NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project_id.firebasestorage.app
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
+
+### 5. Run Development Server
+
+```bash
 npm run dev
-
-# Production build
-npm run build
-npm start
-
-# Lint
-npm run lint
 ```
 
 The app runs at [http://localhost:3000](http://localhost:3000).
@@ -26,80 +58,50 @@ The app runs at [http://localhost:3000](http://localhost:3000).
 
 | Library | Purpose |
 |---|---|
-| [Next.js 16](https://nextjs.org/) | App Router, SSG, Proxy (middleware) |
-| [React 19](https://react.dev/) | UI rendering |
-| [TypeScript 5](https://www.typescriptlang.org/) | Static typing |
-| [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling |
+| [Next.js 16](https://nextjs.org/) | App Router, SSG, Middleware |
+| [Firebase SDK](https://firebase.google.com/) | Authentication & Firestore Database |
 | [Redux Toolkit](https://redux-toolkit.js.org/) | Global state management |
-| [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) | Data fetching & caching |
-| [React Redux 9](https://react-redux.js.org/) | React bindings for Redux |
-| [next-themes](https://github.com/pacocoursey/next-themes) | Dark / light mode |
+| [RTK Query](https://redux-toolkit.js.org/rtk-query/overview) | Data fetching (FakeStore & Firestore) |
+| [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling |
 | [lucide-react](https://lucide.dev/) | Icons |
-| [class-variance-authority](https://cva.style/) | Component variant styling |
-| [clsx](https://github.com/lukeed/clsx) + [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Conditional class merging |
-| [tailwindcss-animate](https://github.com/jamiebuilds/tailwindcss-animate) | CSS animations |
-| [@radix-ui/react-slot](https://www.radix-ui.com/) | Polymorphic component composition |
-| [ESLint 9](https://eslint.org/) | Code linting |
-
-## Features
-
-- **Authentication** — register / login with per-user sessions (localStorage mock)
-- **Route protection** — unauthenticated users are redirected to `/login` via Next.js proxy
-- **Product catalog** — browse, filter by category, sort by price, paginate
-- **Product detail pages** — statically generated at build time (SSG with `generateStaticParams`)
-- **Shopping cart** — add, remove, adjust quantity; persisted per user in localStorage
-- **Order history** — orders saved to localStorage per user; viewable on `/orders`
-- **Checkout flow** — form with simulated processing, order confirmation with order ID
-- **Dark / light theme** — toggle in navbar and auth pages, persisted across sessions
-- **Responsive design** — mobile-first layout with Tailwind CSS
+| [react-hook-form](https://react-hook-form.com/) | Form handling (if applicable) |
 
 ## Architecture
 
 ```
 app/                          ← Pages (App Router)
-├── (auth)/login/             ← Login page
-├── (auth)/register/          ← Register page
-├── cart/                     ← Shopping cart
+├── (auth)/                   ← Login / Register pages
+├── cart/                     ← Shopping cart page
 ├── checkout/                 ← Checkout flow
 ├── orders/                   ← Order history
 ├── products/[id]/            ← Product detail (SSG)
-├── page.tsx                  ← Product listing (home)
-└── layout.tsx                ← Root layout (providers, navbar)
+├── layout.tsx                ← Root layout (Providers, AuthGuard)
+└── page.tsx                  ← Home page (Product listing)
 
 components/
 ├── features/                 ← Feature-specific components
-│   ├── auth/                 ← AuthLayout
-│   └── products/             ← ProductCard, ProductDetails, CategoryFilter, SortSelect
+│   ├── cart/                 ← CartItem, CartSummary
+│   └── products/             ← ProductCard, CategoryFilter
 ├── shared/                   ← Navbar, Pagination, ThemeToggle
-├── ui/                       ← Button, Input, Spinner (design system)
-├── providers.tsx             ← Redux store + localStorage hydration
-└── theme-provider.tsx        ← next-themes wrapper
+├── ui/                       ← Reusable UI components
+├── auth-guard.tsx            ← client-side route protection
+└── providers.tsx             ← Redux & Auth context provider
 
 lib/
-├── api.ts                    ← Server-side fetch helpers (SSG)
-├── utils.ts                  ← cn() utility
-├── hooks/                    ← useAuth, useCart, useOrders, useQueryParams
+├── firebase.ts               ← Firebase initialization
+├── cookies.ts                ← Session cookie helpers
+├── hooks/                    ← Custom hooks (useAuth, useCart, useOrders)
 └── store/
-    ├── store.ts              ← Redux store configuration
-    ├── hooks.ts              ← Typed useAppDispatch / useAppSelector
-    ├── features/auth/        ← Auth slice + mock auth logic
-    ├── features/cart/        ← Cart slice
-    ├── features/orders/      ← Orders slice
-    └── services/             ← RTK Query (productsApi)
+    ├── services/             
+    │   ├── firestoreApi.ts   ← RTK Query for Firestore
+    │   └── productsApi.ts    ← RTK Query for FakeStore API
+    └── features/             ← Redux slices (auth, cart, orders)
 
-proxy.ts                      ← Route protection (Next.js 16 proxy)
+proxy.ts                      ← Middleware for server-side redirects
 ```
 
-### State Management
-
-- **Redux Toolkit** manages auth, cart, and orders state
-- **RTK Query** handles product data fetching with automatic caching
-- **localStorage** persists cart and orders per user — data is hydrated on mount and saved on every state change via store subscription in `providers.tsx`
-- On user switch (login/logout), the previous user's data is saved and the new user's data is loaded
-
-### Authentication Flow
-
-1. Users register/login → credentials stored in localStorage (password hashed)
-2. `authSlice` stores `{ user, email, token }` in Redux + cookie
-3. `proxy.ts` checks the cookie on every navigation — redirects unauthenticated users to `/login`
-4. Cart and orders are scoped per user (`next-store-cart-{username}`, `next-store-orders-{username}`)
+### Data Flow
+1. **Auth**: `providers.tsx` listens to `onAuthStateChanged`. When a user logs in, it pushes their user info to Redux and sets a session cookie for middleware.
+2. **Cart/Orders**:
+   - **Read**: `useCart` / `useOrders` hooks use RTK Query (`firestoreApi`) to fetch data from Firestore `users/{uid}` collection.
+   - **Write**: Actions use RTK Query mutations to write to Firestore. Redux slices act as a local cache for immediate UI updates (optimistic updates).

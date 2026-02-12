@@ -22,7 +22,7 @@ const ordersSlice = createSlice({
     name: 'orders',
     initialState,
     reducers: {
-        hydrateOrders(state, action: PayloadAction<Order[]>) {
+        setOrders(state, action: PayloadAction<Order[]>) {
             state.orders = action.payload
         },
         addOrder(state, action: PayloadAction<Order>) {
@@ -31,7 +31,7 @@ const ordersSlice = createSlice({
     },
 })
 
-export const { hydrateOrders, addOrder } = ordersSlice.actions
+export const { setOrders, addOrder } = ordersSlice.actions
 export default ordersSlice.reducer
 
 export const selectOrders = (state: RootState) => state.orders.orders

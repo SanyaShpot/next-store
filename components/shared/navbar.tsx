@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { ShoppingCart, LogOut, Store, User, ClipboardList } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/hooks/useAuth'
@@ -9,15 +9,11 @@ import { useCart } from '@/lib/hooks/useCart'
 import ThemeToggle from '@/components/shared/theme-toggle'
 
 export default function Navbar() {
-    const [mounted, setMounted] = useState(false)
-    const { isAuthenticated, user, signOut } = useAuth()
+    const { user, signOut } = useAuth()
     const { count } = useCart()
+    const pathname = usePathname()
 
-    useEffect(() => {
-        setMounted(true)
-    }, [])
-
-    if (!mounted || !isAuthenticated) return null
+    if (['/login', '/register'].includes(pathname)) return null
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
